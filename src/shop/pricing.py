@@ -25,3 +25,10 @@ def with_tax(cents: int, rate_percent: int) -> int:
     """`cents` plus tax at `rate_percent`, rounded half up to the cent."""
     return cents + (cents * rate_percent + 50) // 100
 
+
+def shipping_cents(subtotal_cents: int) -> int:
+    """Free shipping from 5000 cents up; a flat 499 cents below that."""
+    if subtotal_cents >= 5000:
+        return 0
+    return 499
+
