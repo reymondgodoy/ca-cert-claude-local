@@ -16,9 +16,18 @@ def bulk_price(unit_cents: int, quantity: int) -> int:
     return (total * 90 + 50) // 100
 
 
+def tiered_price(unit_cents: int, quantity: int) -> int:
+    """The line total, 15% off for 50 or more items and 10% off for 10 to 49,
+    rounded half up to the cent."""
+    total = line_total(unit_cents, quantity)
+    if quantity >= 50:
+        return (total * 85 + 50) // 100
+    return bulk_price(unit_cents, quantity)
+
+
 def subtotal(lines: list[tuple[int, int]]) -> int:
-    """The sum of every (unit_cents, quantity) line, each at its bulk price."""
-    return sum(bulk_price(unit, quantity) for unit, quantity in lines)
+    """The sum of every (unit_cents, quantity) line, each at its tiered price."""
+    return sum(tiered_price(unit, quantity) for unit, quantity in lines)
 
 
 def with_tax(cents: int, rate_percent: int) -> int:
