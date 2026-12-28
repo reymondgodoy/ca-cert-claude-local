@@ -33,6 +33,12 @@ def shipping_cents(subtotal_cents: int) -> int:
     return 499
 
 
+def staff_price(subtotal_cents: int) -> int:
+    """The subtotal less 12.5% staff discount, rounded half up to the cent."""
+    # 87.5% is 7/8; adding 4 before dividing by 8 rounds half up.
+    return (subtotal_cents * 7 + 4) // 8
+
+
 def loyalty_points(lines: list[tuple[int, int]], tax_rate_percent: int) -> int:
     """One point per full 100 cents paid for the goods, tax included, shipping not."""
     return with_tax(subtotal(lines), tax_rate_percent) // 100
