@@ -7,6 +7,7 @@ from shop.pricing import (
     shipping_cents,
     staff_price,
     subtotal,
+    tiered_price,
     with_tax,
 )
 
@@ -25,6 +26,10 @@ class PricingTests(unittest.TestCase):
     def test_subtotal_charges_bulk_lines_their_bulk_price(self):
         # 11 x 1111 = 12221; 90% is 10998.9, which rounds to 10999.
         self.assertEqual(subtotal([(1111, 11), (250, 3)]), 10999 + 750)
+
+    def test_subtotal_charges_wholesale_lines_their_tiered_price(self):
+        # 60 x 1999 = 119940; 85% is 101949, the 15% wholesale tier.
+        self.assertEqual(subtotal([(1999, 60), (250, 3)]), 101949 + 750)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)
@@ -49,6 +54,33 @@ class PricingTests(unittest.TestCase):
     def test_bulk_price_negative_quantity_is_refused(self):
         with self.assertRaises(ValueError):
             bulk_price(100, -1)
+
+    def test_tiered_price_below_ten_is_line_total(self):
+        self.assertEqual(tiered_price(250, 9), 2250)
+        self.assertEqual(tiered_price(250, 1), 250)
+        self.assertEqual(tiered_price(250, 0), 0)
+
+    def test_tiered_price_ten_to_forty_nine_is_ten_percent_off(self):
+        self.assertEqual(tiered_price(250, 10), 2250)
+        self.assertEqual(tiered_price(100, 49), 4410)
+
+    def test_tiered_price_fifty_or_more_is_fifteen_percent_off(self):
+        self.assertEqual(tiered_price(100, 50), 4250)
+        self.assertEqual(tiered_price(200, 100), 17000)
+
+    def test_tiered_price_rounds_half_up(self):
+        # 50 x 1 = 50; 85% is 42.5, which rounds up to 43.
+        self.assertEqual(tiered_price(1, 50), 43)
+        # 51 x 3 = 153; 85% is 130.05, which rounds to 130.
+        self.assertEqual(tiered_price(3, 51), 130)
+        # 53 x 7 = 371; 85% is 315.35, which rounds to 315.
+        self.assertEqual(tiered_price(7, 53), 315)
+        # 15 x 7 = 105; 90% is 94.5, which rounds up to 95.
+        self.assertEqual(tiered_price(7, 15), 95)
+
+    def test_tiered_price_negative_quantity_is_refused(self):
+        with self.assertRaises(ValueError):
+            tiered_price(100, -1)
 
     def test_shipping_is_free_from_5000(self):
         self.assertEqual(shipping_cents(5000), 0)
