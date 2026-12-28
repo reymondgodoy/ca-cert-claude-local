@@ -5,6 +5,7 @@ from shop.pricing import (
     line_total,
     loyalty_points,
     shipping_cents,
+    staff_price,
     subtotal,
     with_tax,
 )
@@ -79,6 +80,25 @@ class PricingTests(unittest.TestCase):
 
     def test_loyalty_points_empty_order_earns_nothing(self):
         self.assertEqual(loyalty_points([], 20), 0)
+
+    def test_staff_price_is_twelve_and_a_half_percent_off(self):
+        self.assertEqual(staff_price(1000), 875)
+        self.assertEqual(staff_price(800), 700)
+        self.assertEqual(staff_price(0), 0)
+
+    def test_staff_price_rounds_half_up(self):
+        # 87.5% of 4 is 3.5, which rounds up to 4.
+        self.assertEqual(staff_price(4), 4)
+        # 87.5% of 12 is 10.5, which rounds up to 11.
+        self.assertEqual(staff_price(12), 11)
+
+    def test_staff_price_rounds_to_nearest_cent(self):
+        # 87.5% of 1 is 0.875, which rounds to 1.
+        self.assertEqual(staff_price(1), 1)
+        # 87.5% of 5 is 4.375, which rounds to 4.
+        self.assertEqual(staff_price(5), 4)
+        # 87.5% of 999 is 874.125, which rounds to 874.
+        self.assertEqual(staff_price(999), 874)
 
 
 if __name__ == "__main__":
