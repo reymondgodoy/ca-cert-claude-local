@@ -1,6 +1,6 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, subtotal, with_tax
+from shop.pricing import bulk_price, line_total, shipping_cents, subtotal, with_tax
 
 
 class PricingTests(unittest.TestCase):
@@ -41,6 +41,15 @@ class PricingTests(unittest.TestCase):
     def test_bulk_price_negative_quantity_is_refused(self):
         with self.assertRaises(ValueError):
             bulk_price(100, -1)
+
+    def test_shipping_is_free_from_5000(self):
+        self.assertEqual(shipping_cents(5000), 0)
+        self.assertEqual(shipping_cents(12345), 0)
+
+    def test_shipping_below_5000_is_flat_499(self):
+        self.assertEqual(shipping_cents(4999), 499)
+        self.assertEqual(shipping_cents(1000), 499)
+        self.assertEqual(shipping_cents(0), 499)
 
 
 if __name__ == "__main__":
