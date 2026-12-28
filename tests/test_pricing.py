@@ -1,6 +1,13 @@
 import unittest
 
-from shop.pricing import bulk_price, line_total, shipping_cents, subtotal, with_tax
+from shop.pricing import (
+    bulk_price,
+    line_total,
+    loyalty_points,
+    shipping_cents,
+    subtotal,
+    with_tax,
+)
 
 
 class PricingTests(unittest.TestCase):
@@ -50,6 +57,28 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(shipping_cents(4999), 499)
         self.assertEqual(shipping_cents(1000), 499)
         self.assertEqual(shipping_cents(0), 499)
+
+    def test_loyalty_points_one_per_full_100_cents_with_tax(self):
+        # 1000 + 12% tax = 1120 cents paid: 11 full hundreds.
+        self.assertEqual(loyalty_points([(250, 2), (125, 4)], 12), 11)
+
+    def test_loyalty_points_round_down_partial_hundreds(self):
+        # 199 cents with no tax earns 1 point; 99 cents earns none.
+        self.assertEqual(loyalty_points([(199, 1)], 0), 1)
+        self.assertEqual(loyalty_points([(99, 1)], 0), 0)
+        # 900 + 11% tax = 999 cents paid: 9 points, not 10.
+        self.assertEqual(loyalty_points([(900, 1)], 11), 9)
+
+    def test_loyalty_points_use_the_bulk_price_paid(self):
+        # 10 x 1000 = 10000, but 10% off means 9000 is paid; +10% tax = 9900.
+        self.assertEqual(loyalty_points([(1000, 10)], 10), 99)
+
+    def test_loyalty_points_exclude_shipping(self):
+        # 1000 cents of goods ships for 499, which earns no points.
+        self.assertEqual(loyalty_points([(1000, 1)], 0), 10)
+
+    def test_loyalty_points_empty_order_earns_nothing(self):
+        self.assertEqual(loyalty_points([], 20), 0)
 
 
 if __name__ == "__main__":
