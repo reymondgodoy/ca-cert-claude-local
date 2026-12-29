@@ -4,6 +4,7 @@ from shop.pricing import (
     bulk_price,
     line_total,
     loyalty_points,
+    pallet_price,
     shipping_cents,
     staff_price,
     subtotal,
@@ -30,6 +31,10 @@ class PricingTests(unittest.TestCase):
     def test_subtotal_charges_wholesale_lines_their_tiered_price(self):
         # 60 x 1999 = 119940; 85% is 101949, the 15% wholesale tier.
         self.assertEqual(subtotal([(1999, 60), (250, 3)]), 101949 + 750)
+
+    def test_subtotal_charges_pallet_lines_their_pallet_price(self):
+        # 250 x 1999 = 499750; 80% is 399800, the 20% pallet tier.
+        self.assertEqual(subtotal([(1999, 250), (250, 3)]), 399800 + 750)
 
     def test_tax_rounds_half_up(self):
         self.assertEqual(with_tax(1000, 12), 1120)
@@ -81,6 +86,35 @@ class PricingTests(unittest.TestCase):
     def test_tiered_price_negative_quantity_is_refused(self):
         with self.assertRaises(ValueError):
             tiered_price(100, -1)
+
+    def test_pallet_price_ninety_nine_is_tiered_price(self):
+        # 99 x 100 = 9900; the 15% tier gives 8415.
+        self.assertEqual(pallet_price(100, 99), 8415)
+        self.assertEqual(pallet_price(100, 99), tiered_price(100, 99))
+
+    def test_pallet_price_below_one_hundred_is_tiered_price(self):
+        self.assertEqual(pallet_price(250, 9), 2250)
+        self.assertEqual(pallet_price(250, 10), 2250)
+        self.assertEqual(pallet_price(100, 50), 4250)
+        self.assertEqual(pallet_price(250, 0), 0)
+
+    def test_pallet_price_one_hundred_is_twenty_percent_off(self):
+        # 100 x 100 = 10000; 80% is 8000.
+        self.assertEqual(pallet_price(100, 100), 8000)
+        # 250 x 200 = 50000; 80% is 40000.
+        self.assertEqual(pallet_price(200, 250), 40000)
+
+    def test_pallet_price_rounds_half_up(self):
+        # 101 x 3 = 303; 80% is 242.4, which rounds to 242.
+        self.assertEqual(pallet_price(3, 101), 242)
+        # 101 x 7 = 707; 80% is 565.6, which rounds to 566.
+        self.assertEqual(pallet_price(7, 101), 566)
+        # 100 x 1 = 100; 80% is exactly 80.
+        self.assertEqual(pallet_price(1, 100), 80)
+
+    def test_pallet_price_negative_quantity_is_refused(self):
+        with self.assertRaises(ValueError):
+            pallet_price(100, -1)
 
     def test_shipping_is_free_from_5000(self):
         self.assertEqual(shipping_cents(5000), 0)
