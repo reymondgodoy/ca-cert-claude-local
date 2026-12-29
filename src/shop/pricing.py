@@ -48,6 +48,21 @@ def staff_price(subtotal_cents: int) -> int:
     return (subtotal_cents * 7 + 4) // 8
 
 
+TUESDAY = 1  # as returned by datetime.date.weekday(), where Monday is 0
+
+
+def senior_tuesday_price(subtotal_cents: int, age: int, weekday: int) -> int:
+    """The subtotal less 10% for customers aged 65 or over on Tuesdays,
+    rounded half up to the cent.
+
+    `subtotal_cents` is the order already at its tiered price (see `subtotal`),
+    so the senior discount is taken after the tiered discount.
+    """
+    if age < 65 or weekday != TUESDAY:
+        return subtotal_cents
+    return (subtotal_cents * 90 + 50) // 100
+
+
 def loyalty_points(lines: list[tuple[int, int]], tax_rate_percent: int) -> int:
     """One point per full 100 cents paid for the goods, tax included, shipping not."""
     return with_tax(subtotal(lines), tax_rate_percent) // 100
