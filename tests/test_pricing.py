@@ -4,6 +4,7 @@ from shop.pricing import (
     bulk_price,
     line_total,
     loyalty_points,
+    senior_tuesday_price,
     shipping_cents,
     staff_price,
     subtotal,
@@ -131,6 +132,34 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(staff_price(5), 4)
         # 87.5% of 999 is 874.125, which rounds to 874.
         self.assertEqual(staff_price(999), 874)
+
+    MONDAY = 0
+    TUESDAY = 1
+
+    def test_senior_tuesday_price_is_ten_percent_off_at_65_on_tuesday(self):
+        self.assertEqual(senior_tuesday_price(1000, 65, self.TUESDAY), 900)
+        self.assertEqual(senior_tuesday_price(1000, 80, self.TUESDAY), 900)
+
+    def test_senior_tuesday_price_no_discount_at_64(self):
+        self.assertEqual(senior_tuesday_price(1000, 64, self.TUESDAY), 1000)
+
+    def test_senior_tuesday_price_no_discount_on_monday(self):
+        self.assertEqual(senior_tuesday_price(1000, 65, self.MONDAY), 1000)
+        self.assertEqual(senior_tuesday_price(1000, 64, self.MONDAY), 1000)
+
+    def test_senior_tuesday_price_rounds_half_up(self):
+        # 90% of 105 is 94.5, which rounds up to 95.
+        self.assertEqual(senior_tuesday_price(105, 65, self.TUESDAY), 95)
+        # 90% of 33 is 29.7, which rounds to 30.
+        self.assertEqual(senior_tuesday_price(33, 65, self.TUESDAY), 30)
+        # 90% of 1 is 0.9, which rounds to 1.
+        self.assertEqual(senior_tuesday_price(1, 65, self.TUESDAY), 1)
+
+    def test_senior_tuesday_price_is_taken_after_the_tiered_price(self):
+        # 60 x 1999 = 119940; tiered 15% off gives 101949; the senior 10%
+        # then gives 91754.1, which rounds to 91754.
+        order = subtotal([(1999, 60)])
+        self.assertEqual(senior_tuesday_price(order, 65, self.TUESDAY), 91754)
 
 
 if __name__ == "__main__":
