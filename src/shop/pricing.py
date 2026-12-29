@@ -52,3 +52,12 @@ def loyalty_points(lines: list[tuple[int, int]], tax_rate_percent: int) -> int:
     """One point per full 100 cents paid for the goods, tax included, shipping not."""
     return with_tax(subtotal(lines), tax_rate_percent) // 100
 
+
+def gift_card_remaining(balance_cents: int, spend_cents: int) -> int:
+    """What stays on a gift card after spending, never below zero."""
+    if balance_cents < 0:
+        raise ValueError("balance must not be negative")
+    if spend_cents < 0:
+        raise ValueError("spend must not be negative")
+    return max(balance_cents - spend_cents, 0)
+

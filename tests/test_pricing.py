@@ -2,6 +2,7 @@ import unittest
 
 from shop.pricing import (
     bulk_price,
+    gift_card_remaining,
     line_total,
     loyalty_points,
     shipping_cents,
@@ -131,6 +132,24 @@ class PricingTests(unittest.TestCase):
         self.assertEqual(staff_price(5), 4)
         # 87.5% of 999 is 874.125, which rounds to 874.
         self.assertEqual(staff_price(999), 874)
+
+    def test_gift_card_remaining_is_balance_less_spend(self):
+        self.assertEqual(gift_card_remaining(5000, 1999), 3001)
+        self.assertEqual(gift_card_remaining(5000, 0), 5000)
+
+    def test_gift_card_remaining_can_reach_zero(self):
+        self.assertEqual(gift_card_remaining(5000, 5000), 0)
+        self.assertEqual(gift_card_remaining(0, 0), 0)
+
+    def test_gift_card_remaining_never_goes_below_zero(self):
+        self.assertEqual(gift_card_remaining(5000, 5001), 0)
+        self.assertEqual(gift_card_remaining(0, 1234), 0)
+
+    def test_gift_card_remaining_refuses_negative_amounts(self):
+        with self.assertRaises(ValueError):
+            gift_card_remaining(-1, 100)
+        with self.assertRaises(ValueError):
+            gift_card_remaining(100, -1)
 
 
 if __name__ == "__main__":
